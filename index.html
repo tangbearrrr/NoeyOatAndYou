@@ -63,7 +63,6 @@ input:focus,select:focus{border-color:var(--wine)}
 .x:hover{background:rgba(0,0,0,.07);color:var(--wine)}
 #addForm{display:flex;gap:6px;padding-top:9px;flex:none}
 #addForm input{flex:1}
-#addForm select{width:92px}
 .btn{padding:9px 14px;border-radius:11px;background:var(--wine);color:#fff;font-size:13px;font-weight:600}
 .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .btn.warn{background:#b3261e;color:#fff}
@@ -144,7 +143,6 @@ input:focus,select:focus{border-color:var(--wine)}
     <div class="list" id="gList"></div>
     <form id="addForm" autocomplete="off">
       <input id="newName" placeholder="Add a guest…" maxlength="40">
-      <select id="newGroup"></select>
       <button class="btn" type="submit">Add</button>
     </form>
     <div class="actions">
@@ -184,15 +182,8 @@ function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.i
 const R=rng(20261124);
 
 /* ---------- data ---------- */
-const GROUPS={
-  vip:{label:'VIP',short:'VIP',color:'#8e5bd0'},
-  bride:{label:"Bride's family",short:'Bride',color:'#e0638a'},
-  groom:{label:"Groom's family",short:'Groom',color:'#3f86d6'},
-  friends:{label:'Friends',short:'Friends',color:'#eeb23c'},
-  work:{label:'Colleagues',short:'Work',color:'#3fae8e'}
-};
-const GORDER=['vip','bride','groom','friends','work'];
 const TABLE_COUNT=16, PER=10;
+const SEAT_PALETTE=['#8e5bd0','#e0638a','#3f86d6','#eeb23c','#3fae8e'];
 
 // floor plan positions (pixels of the original plan) -> metres
 const SC=0.034, OX=680, OZ=100;
@@ -207,19 +198,15 @@ let guests=[], guestById={}, seatOwner={};
 
 function sampleGuests(){
   const FN=['Somchai','Malee','Niran','Pim','Arm','Fah','Ploy','Bank','Mint','Toon','Nok','Ice','Joy','Gift','Boom','Net','Oil','Pat','Guy','Tan','Emma','Liam','Sophie','Daniel','Olivia','Lucas','Mia','Noah','Chloe','Ethan','Anna','Marco','Yuki','Hana','Ken','Lena','Oscar','Ruby','Jack','Nina','Kai','Lily','Max','Zoe','Ben','Ava','Sam','Eva'];
-  const LN={vip:['Srisuk','Whitmore','Chaiyasit','Laurent'],bride:['Srisuk','Rattana','Boonmee','Kaewmanee','Wongsawat'],groom:['Miller','Anderson','Walker','Hughes','Tanaka'],friends:['Lee','Garcia','Novak','Suzuki','Brown','Chen','Meier','Kim'],work:['Patel','Nguyen','Clarke','Sato','Rossi','Lindberg']};
-  const COUNTS={vip:20,bride:34,groom:34,friends:36,work:16};
-  const seatPlan={vip:[1,9],bride:[2,3,4],groom:[10,11,12],friends:[5,6,13],work:[15]};
-  const used=new Set(), out=[]; let id=1;
-  const fill={};
-  GORDER.forEach(g=>{
-    const slots=[]; seatPlan[g].forEach(t=>{for(let i=0;i<PER;i++)slots.push(`T${t}-S${i+1}`)});
-    for(let k=0;k<COUNTS[g];k++){
-      let name; do{ name=FN[Math.floor(R()*FN.length)]+' '+LN[g][Math.floor(R()*LN[g].length)]; }while(used.has(name));
-      used.add(name);
-      out.push({id:'g'+(id++),name,group:g,seat:slots[k]||null});
-    }
-  });
+  const LN=['Srisuk','Whitmore','Chaiyasit','Laurent','Rattana','Boonmee','Kaewmanee','Wongsawat','Miller','Anderson','Walker','Hughes','Tanaka','Lee','Garcia','Novak','Suzuki','Brown','Chen','Meier','Kim','Patel','Nguyen','Clarke','Sato','Rossi','Lindberg'];
+  const COUNT=140;
+  const slots=[]; for(let t=1;t<=TABLE_COUNT;t++)for(let i=0;i<PER;i++)slots.push(`T${t}-S${i+1}`);
+  const used=new Set(), out=[];
+  for(let id=1;id<=COUNT;id++){
+    let name; do{ name=FN[Math.floor(R()*FN.length)]+' '+LN[Math.floor(R()*LN.length)]; }while(used.has(name));
+    used.add(name);
+    out.push({id:'g'+id,name,seat:slots[id-1]||null});
+  }
   return out;
 }
 function loadState(){
@@ -302,8 +289,9 @@ const M={
   bulb:new THREE.MeshBasicMaterial({color:0xfff0c8}), pole:std(0x6b5640),
   pink:std(0xf1c7d1,{roughness:.8}), foam:new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.7,depthWrite:false})
 };
-const cushionMats={}, bodyMats={};
-GORDER.forEach(k=>{const c=new THREE.Color(GROUPS[k].color);cushionMats[k]=std(c.getHex(),{roughness:.7});bodyMats[k]=std(c.clone().lerp(new THREE.Color(0x222233),.25).getHex(),{roughness:.8});});
+const cushionMats=SEAT_PALETTE.map(c=>std(new THREE.Color(c).getHex(),{roughness:.7}));
+const bodyMats=SEAT_PALETTE.map(c=>std(new THREE.Color(c).lerp(new THREE.Color(0x222233),.25).getHex(),{roughness:.8}));
+const paletteIdx=gid=>(parseInt(gid.slice(1))||0)%SEAT_PALETTE.length;
 const skinMats=[0xf1c9a5,0xdcab82,0xb07a4f,0x7f573a].map(c=>std(c,{roughness:.7}));
 
 /* ---------- ground, beach, sea ---------- */
@@ -430,7 +418,7 @@ TPX.forEach(([px,py],i)=>{
     const cg=new THREE.Group(); cg.position.set(Math.cos(a)*SEAT_R,0,Math.sin(a)*SEAT_R); cg.rotation.y=Math.atan2(-Math.cos(a),-Math.sin(a)); g.add(cg);
     const frame=new THREE.Mesh(chairFrameGeo,M.chair); frame.castShadow=true; frame.userData.seatId=id;
     const cush=new THREE.Mesh(cushionGeo,M.cushionEmpty); cush.userData.seatId=id;
-    const body=new THREE.Mesh(bodyGeo,bodyMats.friends); body.castShadow=true; body.visible=false; body.userData.seatId=id;
+    const body=new THREE.Mesh(bodyGeo,bodyMats[0]); body.castShadow=true; body.visible=false; body.userData.seatId=id;
     const head=new THREE.Mesh(headGeo,skinMats[0]); head.castShadow=true; head.visible=false; head.userData.seatId=id;
     cg.add(frame,cush,body,head); pickables.push(frame,cush,body,head);
     const wp=new THREE.Vector3(); cg.getWorldPosition(wp);
@@ -621,13 +609,14 @@ function applyPreset(k){
 function setName(seat,g){
   const txt=g.name.split(' ')[0]+(g.name.split(' ')[1]?' '+g.name.split(' ')[1][0]+'.':'');
   if(seat.label){seat.label.material.map.dispose();seat.chair.remove(seat.label);seat.label.material.dispose();}
-  const s=labelSprite(txt,null,.2,{font:42,pad:20,dot:GROUPS[g.group].color});
+  const s=labelSprite(txt,null,.2,{font:42,pad:20});
   s.position.set(0,1.6,0); s.renderOrder=5; seat.chair.add(s); seat.label=s; seat.hasName=true;
 }
 function refreshSeat(id){
   const s=seats[id]; if(!s) return; const gid=seatOwner[id], g=gid&&guestById[gid];
   if(g){
-    s.cush.material=cushionMats[g.group]; s.body.material=bodyMats[g.group]; s.head.material=skinMats[(parseInt(g.id.slice(1))||0)%4];
+    const pi=paletteIdx(g.id);
+    s.cush.material=cushionMats[pi]; s.body.material=bodyMats[pi]; s.head.material=skinMats[(parseInt(g.id.slice(1))||0)%4];
     s.body.visible=s.head.visible=(seatMode!==id); setName(s,g);
   }else{
     s.cush.material=M.cushionEmpty; s.body.visible=s.head.visible=false;
@@ -656,27 +645,23 @@ function assign(gid,sid){
   [old,sid].forEach(x=>x&&refreshSeat(x));
   afterChange();
 }
-function unseat(gid){
-  const g=guestById[gid]; if(!g||!g.seat) return; const s=g.seat; delete seatOwner[s]; g.seat=null; refreshSeat(s); afterChange();
-}
 function afterChange(){ updateTableLabels(); updateStats(); renderGuests(); renderTable(); save(); }
 function freeSeats(n){const out=[];for(let i=1;i<=PER;i++){const id=`T${n}-S${i}`;if(!seatOwner[id])out.push(id);}return out;}
 function autoSeat(){
-  const un=guests.filter(g=>!g.seat).sort((a,b)=>GORDER.indexOf(a.group)-GORDER.indexOf(b.group)||a.name.localeCompare(b.name));
+  const un=guests.filter(g=>!g.seat).sort((a,b)=>a.name.localeCompare(b.name));
   if(!un.length){toast('Everyone already has a seat'); return;}
   let placed=0;
   for(const g of un){
     let best=null,bs=-1e9;
     for(let n=1;n<=TABLE_COUNT;n++){
       const fr=freeSeats(n); if(!fr.length) continue;
-      let same=0,other=0; for(let i=1;i<=PER;i++){const o=seatOwner[`T${n}-S${i}`]; if(o){guestById[o].group===g.group?same++:other++;}}
-      const sc=same*100-other*12+(same+other===0?6:0)-n*.01; if(sc>bs){bs=sc;best=fr[0];}
+      const sc=-fr.length-n*.01; if(sc>bs){bs=sc;best=fr[0];}
     }
     if(!best) break;
     g.seat=best; seatOwner[best]=g.id; placed++;
   }
   guests.forEach(g=>g.seat&&refreshSeat(g.seat)); afterChange();
-  toast(placed<un.length?`Seated ${placed} — the room is full`:`Seated ${placed} guests, grouped by side`);
+  toast(placed<un.length?`Seated ${placed} — the room is full`:`Seated ${placed} guests`);
 }
 function clearSeats(){ guests.forEach(g=>g.seat=null); seatOwner={}; Object.keys(seats).forEach(refreshSeat); armed=null; hideBanner(); afterChange(); toast('All seats cleared'); }
 function resetSample(){ try{localStorage.removeItem(STORE)}catch(e){} guests=sampleGuests(); indexGuests(); armed=null; hideBanner(); Object.keys(seats).forEach(refreshSeat); filter='all'; afterChange(); toast('Sample guest list restored'); }
@@ -684,18 +669,16 @@ function resetSample(){ try{localStorage.removeItem(STORE)}catch(e){} guests=sam
 /* ---------- UI: panel ---------- */
 let filter='all', query='', armed=null, selected=null, tab='guests';
 const gl=$('#gList');
-$('#legend').innerHTML=GORDER.map(k=>`<span><i class="dot" style="background:${GROUPS[k].color}"></i>${GROUPS[k].label}</span>`).join('');
-$('#newGroup').innerHTML=GORDER.map(k=>`<option value="${k}">${GROUPS[k].short}</option>`).join('');
 function renderChips(){
-  const defs=[['all','All'],['unseated','Unseated'],...GORDER.map(k=>[k,GROUPS[k].short])];
-  $('#chips').innerHTML=defs.map(([k,l])=>`<button class="chip ${filter===k?'on':''}" data-f="${k}">${GROUPS[k]?`<i class="dot" style="background:${GROUPS[k].color}"></i>`:''}${l}</button>`).join('');
+  const defs=[['all','All'],['unseated','Unseated']];
+  $('#chips').innerHTML=defs.map(([k,l])=>`<button class="chip ${filter===k?'on':''}" data-f="${k}">${l}</button>`).join('');
 }
 function seatLabel(id){const s=seats[id];return `T${s.table} · S${s.idx+1}`;}
 function renderGuests(){
   const q=query.trim().toLowerCase();
-  const list=guests.filter(g=>(filter==='all'||(filter==='unseated'?!g.seat:g.group===filter))&&(!q||g.name.toLowerCase().includes(q)))
-    .sort((a,b)=>(!!a.seat-!!b.seat)||GORDER.indexOf(a.group)-GORDER.indexOf(b.group)||a.name.localeCompare(b.name));
-  gl.innerHTML=list.length?list.map(g=>`<div class="row ${armed===g.id?'armed':''}" data-g="${g.id}"><i class="dot" style="background:${GROUPS[g.group].color}"></i><div class="nm">${esc(g.name)}<small>${GROUPS[g.group].label}</small></div>${g.seat?`<span class="tag">${seatLabel(g.seat)}</span><button class="x" data-unseat="${g.id}" aria-label="Unseat">✕</button>`:`<span class="tag free">${armed===g.id?'tap a seat':'Seat →'}</span>`}</div>`).join(''):'<div class="empty-note">No guests match.</div>';
+  const list=guests.filter(g=>(filter==='all'||!g.seat)&&(!q||g.name.toLowerCase().includes(q)))
+    .sort((a,b)=>(!!a.seat-!!b.seat)||a.name.localeCompare(b.name));
+  gl.innerHTML=list.length?list.map(g=>`<div class="row ${armed===g.id?'armed':''}" data-g="${g.id}"><div class="nm">${esc(g.name)}</div>${g.seat?`<span class="tag">${seatLabel(g.seat)}</span>`:`<span class="tag free">${armed===g.id?'tap a seat':'Seat →'}</span>`}</div>`).join(''):'<div class="empty-note">No guests match.</div>';
   renderChips();
 }
 function renderTable(){
@@ -704,7 +687,7 @@ function renderTable(){
   let occ=0,rows='';
   for(let i=1;i<=PER;i++){
     const id=`T${selected}-S${i}`, gid=seatOwner[id], g=gid&&guestById[gid]; if(g)occ++;
-    rows+=`<div class="row seat ${g?'':'empty'}" data-seat="${id}"><span class="no">${i}</span>${g?`<i class="dot" style="background:${GROUPS[g.group].color}"></i>`:''}<div class="nm">${g?esc(g.name)+`<small>${GROUPS[g.group].label}</small>`:(armed?'Tap to seat here':'Empty seat')}</div>${g?`<button class="mini" data-view="${id}">View</button><button class="x" data-unseat="${g.id}" aria-label="Unseat">✕</button>`:`<button class="mini" data-view="${id}">View</button>`}</div>`;
+    rows+=`<div class="row seat ${g?'':'empty'}" data-seat="${id}"><span class="no">${i}</span><div class="nm">${g?esc(g.name):(armed?'Tap to seat here':'Empty seat')}</div><button class="mini" data-view="${id}">View</button></div>`;
   }
   el.innerHTML=`<div class="thead"><button data-step="-1" aria-label="Previous table">‹</button><div>Table ${selected}<span>${occ} of ${PER} seated${occ===PER?' · full':''}</span></div><button data-step="1" aria-label="Next table">›</button></div><div class="list">${rows}</div>`;
 }
@@ -721,7 +704,6 @@ $('#handle').onclick=()=>$('#panel').classList.toggle('collapsed');
 $('#q').addEventListener('input',e=>{query=e.target.value;renderGuests();});
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){filter=b.dataset.f;renderGuests();}});
 gl.addEventListener('click',e=>{
-  const u=e.target.closest('[data-unseat]'); if(u){unseat(u.dataset.unseat);return;}
   const r=e.target.closest('[data-g]'); if(!r) return; const g=guestById[r.dataset.g];
   if(g.seat){ armed=null; hideBanner(); locateGuest(g); }
   else if(armed===g.id){ armed=null; hideBanner(); renderGuests(); renderTable(); }
@@ -729,7 +711,6 @@ gl.addEventListener('click',e=>{
 });
 $('#tab-table').addEventListener('click',e=>{
   const st=e.target.closest('[data-step]'); if(st){const n=((selected-1+ +st.dataset.step+TABLE_COUNT)%TABLE_COUNT)+1;selectTable(n,true);return;}
-  const u=e.target.closest('[data-unseat]'); if(u){unseat(u.dataset.unseat);return;}
   const v=e.target.closest('[data-view]'); if(v){enterSeat(v.dataset.view);return;}
   const r=e.target.closest('[data-seat]'); if(!r) return; const id=r.dataset.seat;
   if(armed){ seatArmedAt(id); }
@@ -739,7 +720,7 @@ $('#tab-table').addEventListener('click',e=>{
 $('#addForm').addEventListener('submit',e=>{
   e.preventDefault(); const nm=$('#newName').value.trim(); if(!nm) return;
   const id='g'+(Math.max(0,...guests.map(g=>parseInt(g.id.slice(1))||0))+1);
-  guests.push({id,name:nm,group:$('#newGroup').value,seat:null}); indexGuests(); $('#newName').value='';
+  guests.push({id,name:nm,seat:null}); indexGuests(); $('#newName').value='';
   filter='unseated'; query=''; $('#q').value=''; afterChange(); toast(`${nm} added — tap their name, then a seat`);
 });
 let confirmT={};
