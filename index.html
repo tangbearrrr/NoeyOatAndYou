@@ -81,6 +81,8 @@ input:focus,select:focus{border-color:var(--wine)}
 #banner button{background:rgba(255,255,255,.18);border-radius:16px;padding:6px 12px;font-size:13px;color:#fff}
 #exitSeat{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9;display:none;padding:12px 22px}
 #exitSeat.on{display:block}
+#backView{position:fixed;left:12px;top:12px;z-index:7;display:none;padding:11px 18px;font-weight:600;font-size:13px;color:var(--wine)}
+#backView.on{display:block}
 #tip{position:fixed;z-index:8;pointer-events:none;background:var(--ink);color:#fff;padding:6px 10px;border-radius:9px;font-size:12.5px;opacity:0;transition:opacity .12s;white-space:nowrap}
 #toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);opacity:0;transition:.25s;z-index:10;background:var(--ink);color:#fff;padding:10px 16px;border-radius:14px;font-size:13.5px;pointer-events:none;max-width:90vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -104,6 +106,9 @@ input:focus,select:focus{border-color:var(--wine)}
   #hint{display:none}
   #toast{bottom:calc(46vh + 14px)}
   #exitSeat{bottom:24px}
+  #backView{top:60px;left:12px;width:44px;height:44px;padding:0;border-radius:50%;align-items:center;justify-content:center;font-size:19px;display:none}
+  #backView.on{display:flex}
+  #backView .lbl{display:none}
   input,select{font-size:16px}
 }
 </style>
@@ -115,6 +120,8 @@ input:focus,select:focus{border-color:var(--wine)}
   <div id="stats"></div>
   <div id="legend"></div>
 </div>
+
+<button id="backView" class="card">←<span class="lbl"> Back to overview</span></button>
 
 <div id="toolbar">
   <div class="seg card" id="views">
@@ -146,8 +153,6 @@ input:focus,select:focus{border-color:var(--wine)}
       <button class="btn" type="submit">Add</button>
     </form>
     <div class="actions">
-      <button class="btn" id="autoBtn">Auto-seat</button>
-      <button class="btn ghost" id="clearBtn">Clear seats</button>
       <button class="btn ghost" id="resetBtn">Reset</button>
     </div>
   </section>
@@ -646,24 +651,6 @@ function assign(gid,sid){
   afterChange();
 }
 function afterChange(){ updateTableLabels(); updateStats(); renderGuests(); renderTable(); save(); }
-function freeSeats(n){const out=[];for(let i=1;i<=PER;i++){const id=`T${n}-S${i}`;if(!seatOwner[id])out.push(id);}return out;}
-function autoSeat(){
-  const un=guests.filter(g=>!g.seat).sort((a,b)=>a.name.localeCompare(b.name));
-  if(!un.length){toast('Everyone already has a seat'); return;}
-  let placed=0;
-  for(const g of un){
-    let best=null,bs=-1e9;
-    for(let n=1;n<=TABLE_COUNT;n++){
-      const fr=freeSeats(n); if(!fr.length) continue;
-      const sc=-fr.length-n*.01; if(sc>bs){bs=sc;best=fr[0];}
-    }
-    if(!best) break;
-    g.seat=best; seatOwner[best]=g.id; placed++;
-  }
-  guests.forEach(g=>g.seat&&refreshSeat(g.seat)); afterChange();
-  toast(placed<un.length?`Seated ${placed} — the room is full`:`Seated ${placed} guests`);
-}
-function clearSeats(){ guests.forEach(g=>g.seat=null); seatOwner={}; Object.keys(seats).forEach(refreshSeat); armed=null; hideBanner(); afterChange(); toast('All seats cleared'); }
 function resetSample(){ try{localStorage.removeItem(STORE)}catch(e){} guests=sampleGuests(); indexGuests(); armed=null; hideBanner(); Object.keys(seats).forEach(refreshSeat); filter='all'; afterChange(); toast('Sample guest list restored'); }
 
 /* ---------- UI: panel ---------- */
@@ -731,8 +718,7 @@ function twoTap(btn,label,fn){
     confirmT[label]=setTimeout(()=>{btn.textContent=label;btn.classList.remove('warn');delete btn.dataset.sure;},2800);
   };
 }
-$('#autoBtn').onclick=autoSeat;
-twoTap($('#clearBtn'),'Clear seats',clearSeats); twoTap($('#resetBtn'),'Reset',resetSample);
+twoTap($('#resetBtn'),'Reset',resetSample);
 
 /* ---------- banner / toast / tooltip ---------- */
 function showBanner(t){$('#bannerTxt').innerHTML=t;$('#banner').classList.add('on');}
@@ -771,12 +757,20 @@ function viewPose(name){
 function flyView(name){
   leaveSeat(true); const p=viewPose(name); flyTo(p.pos,p.target,1.2);
   $$('#views [data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===name));
+  $('#backView').classList.remove('on');
 }
 $$('#views [data-view]').forEach(b=>b.onclick=()=>flyView(b.dataset.view));
 $$('#times [data-time]').forEach(b=>b.onclick=()=>applyPreset(b.dataset.time));
 let namesMode='auto';
 $('#namesBtn').onclick=()=>{namesMode=namesMode==='auto'?'off':namesMode==='off'?'all':'auto';$('#namesBtn').textContent='Names: '+namesMode;};
 function tableFocus(n){ const c=tables[n].pos, sh=uiShift(); return {pos:new THREE.Vector3(c.x,8.2,c.z+9.2).add(sh),target:new THREE.Vector3(c.x,.4,c.z).add(sh)}; }
+function seatFocus(id){
+  const s=seats[id], T=tables[s.table].pos, sh=uiShift().multiplyScalar(.4);
+  const m=Math.max(1,1.35/camera.aspect);
+  const pos=new THREE.Vector3(T.x,7.4*m,T.z+.6*m).add(sh);
+  const target=new THREE.Vector3(T.x,.4,T.z).add(sh);
+  return {pos,target};
+}
 function selectTable(n,fly){
   selected=n; const T=tables[n]; selRing.position.set(T.pos.x,.1,T.pos.z); selRing.visible=true;
   renderTable(); showTab(armed?tab:'table');
@@ -784,9 +778,17 @@ function selectTable(n,fly){
 }
 function pingAt(p){ ping.position.set(p.x,.12,p.z); pingT=0; }
 function locateGuest(g){
-  const s=seats[g.seat]; selectTable(s.table,true); showTab('table'); setTimeout(()=>pingAt(s.pos),700);
+  const s=seats[g.seat]; selectTable(s.table,false); showTab('table');
+  leaveSeat(true); const f=seatFocus(g.seat); flyTo(f.pos,f.target,1.0); $$('#views [data-view]').forEach(b=>b.classList.remove('on'));
+  setTimeout(()=>pingAt(s.pos),700);
   if(isMobile()) $('#panel').classList.add('collapsed');
+  $('#backView').classList.add('on');
 }
+function backToOverview(){
+  selected=null; selRing.visible=false; renderTable(); showTab('guests');
+  $('#backView').classList.remove('on'); flyView('overview');
+}
+$('#backView').onclick=backToOverview;
 function enterSeat(id){
   leaveSeat(true); const s=seats[id]; seatMode=id; s.body.visible=s.head.visible=false;
   const T=tables[s.table].pos, dir=T.clone().sub(s.pos).setY(0).normalize();
@@ -797,7 +799,7 @@ function enterSeat(id){
   if(isMobile()) $('#panel').classList.add('collapsed');
   flyTo(cp,tg,1.4,()=>{ if(seatMode!==id) return;
     controls.enableZoom=false; controls.enablePan=false; controls.minDistance=.5; controls.maxDistance=.5; controls.rotateSpeed=.55; controls.minPolarAngle=Math.PI*.3; controls.maxPolarAngle=Math.PI*.7; });
-  $('#exitSeat').classList.add('on'); $('#hint').style.display='none';
+  $('#exitSeat').classList.add('on'); $('#hint').style.display='none'; $('#backView').classList.remove('on');
   toast(`Seat ${s.idx+1}, Table ${s.table} — drag to look around`);
 }
 function leaveSeat(quiet){

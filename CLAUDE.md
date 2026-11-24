@@ -21,7 +21,7 @@ Google Fonts are optional (system-font fallback).
 - `guests[]` = `{id,name,seat|null}`; `seatOwner{seatId:guestId}` is derived via `indexGuests()`.
 - No guest categorization/type — all guests are seated and filtered identically. Seat cushion/body colors come from a fixed decorative `SEAT_PALETTE`, picked by hashing `guest.id`, purely cosmetic.
 - Persisted to `localStorage` key `wedding3d-seating-v1`. "Reset" restores `sampleGuests()` (seeded, deterministic).
-- Mutate seating only through `assign()`, `autoSeat()`, `clearSeats()`; they call `afterChange()` (labels, stats, panel, save). There is no per-guest "unseat" action — a guest's seat can only change via `assign()` (swap/move) or be wiped in bulk via `clearSeats()`. Seeded sample guests all start seated (every seat slot is assigned before any run out); only guests added later start unseated, until placed.
+- Mutate seating only through `assign()`; it calls `afterChange()` (labels, stats, panel, save). There is no per-guest "unseat" action and no bulk clear/auto-seat — a guest's seat can only change via `assign()` (swap/move). "Reset" (`resetSample()`) is the only way to wipe seating, restoring the seeded `sampleGuests()`. Seeded sample guests all start seated (every seat slot is assigned before any run out); only guests added later start unseated, until placed.
 
 ## UI
 - Right panel (Guests / Table tabs, ✕ hides it; "Guests" button restores). Bottom toolbar: Overview / Top / Aisle, Names, Sunset / Night.
