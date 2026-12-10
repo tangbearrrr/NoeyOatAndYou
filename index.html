@@ -347,6 +347,8 @@ const TABLE_GUESTS=[
   ['บูม','นาว','ไบร์ท','บีม','ไดร์ฟ','แฟนไดร์ฟ','ออย','มายด์'],
   ['เมฆ','แฟนเมฆ','อ้น','เกม','ปรุง'],
 ];
+const TABLE_CAP=TABLE_GUESTS.map(a=>a.length);
+const tableCap=n=>TABLE_CAP[n-1]||PER;
 function sampleGuests(){
   const out=[]; let id=1;
   TABLE_GUESTS.forEach((names,ti)=>{
@@ -556,7 +558,7 @@ function labelTex(n,count){
     const lh=(fontPx+4)*1.15, top=128-(lines.length-1)*lh/2-14;
     lines.forEach((l,i)=>x.fillText(l,128,top+i*lh));
   }
-  x.font='500 40px system-ui,-apple-system,sans-serif'; x.fillStyle='rgba(255,255,255,.85)'; x.fillText(count+'/'+PER,128,190);
+  x.font='500 40px system-ui,-apple-system,sans-serif'; x.fillStyle='rgba(255,255,255,.85)'; x.fillText(count+'/'+tableCap(n),128,190);
   return c;
 }
 let plateIdx=0;
@@ -819,7 +821,7 @@ function updateTableLabels(){
   }
 }
 function updateStats(){
-  const seated=guests.filter(g=>g.seat).length, total=guests.length, cap=TABLE_COUNT*PER;
+  const seated=guests.filter(g=>g.seat).length, total=guests.length, cap=TABLE_CAP.reduce((a,b)=>a+b,0);
   $('#stats').innerHTML=`<b>${seated}</b> / ${total} guests seated <i>· ${cap-seated} free seats</i><div id="bar"><b style="width:${total?seated/total*100:0}%"></b></div>`;
   const un=total-seated; $('#cntG').textContent=un?un:'';
 }
@@ -853,12 +855,12 @@ function renderGuests(){
 function renderTable(){
   const el=$('#tab-table'); $('#cntT').textContent=selected||'';
   if(!selected){el.innerHTML='<div class="empty-note">Tap any table in the 3D view<br>to see and edit its seats.</div>';return;}
-  let occ=0,rows='';
-  for(let i=1;i<=PER;i++){
+  let occ=0,rows='', cap=tableCap(selected);
+  for(let i=1;i<=cap;i++){
     const id=`T${selected}-S${i}`, gid=seatOwner[id], g=gid&&guestById[gid]; if(g)occ++;
     rows+=`<div class="row seat ${g?'':'empty'}" data-seat="${id}"><span class="no">${i}</span><div class="nm">${g?esc(g.name):(armed?'Tap to seat here':'Empty seat')}</div>${g?`<button class="mini" data-view="${id}">View</button><button class="x" data-unseat="${g.id}" aria-label="Unseat">✕</button>`:`<button class="mini" data-view="${id}">View</button>`}</div>`;
   }
-  el.innerHTML=`<div class="thead"><button data-step="-1" aria-label="Previous table">‹</button><div>${tableDisplay(selected)}<span>${occ} of ${PER} seated${occ===PER?' · full':''}</span></div><button data-step="1" aria-label="Next table">›</button></div><div class="list">${rows}</div>`;
+  el.innerHTML=`<div class="thead"><button data-step="-1" aria-label="Previous table">‹</button><div>${tableDisplay(selected)}<span>${occ} of ${cap} seated${occ===cap?' · full':''}</span></div><button data-step="1" aria-label="Next table">›</button></div><div class="list">${rows}</div>`;
 }
 function showTab(t){
   tab=t; $$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
