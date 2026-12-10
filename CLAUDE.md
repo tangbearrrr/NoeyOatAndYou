@@ -9,7 +9,7 @@ Single-page three.js (r128) app that turns a beach-wedding floor plan into an in
 
 ## Run
 Open `index.html` in Chrome/Safari (needs WebGL). Or serve: `python3 -m http.server` and visit localhost:8000.
-Google Fonts are optional (system-font fallback).
+UI font is the native OS system-sans stack (`-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans Thai',Arial,sans-serif`) — no web font/network dependency, chosen for legibility across ages; `'Noto Sans Thai'` covers Thai guest/table names.
 
 ## Layout & coordinates
 - World units are metres. Floor-plan pixels convert with `P2W(px,py)` (`SC=0.034`, origin `OX=680, OZ=100`).
@@ -29,6 +29,7 @@ Google Fonts are optional (system-font fallback).
 ## UI
 - Right panel (Guests / Table tabs, ✕ hides it; "Guests" button restores). Bottom toolbar: Overview / Top / Aisle, Names, Sunset / Night.
 - Picking: tap/click chair or table; "armed" guest flow = pick unseated guest, then tap an empty seat. Seat view via "View" on a seat row.
+- Clicking a seated guest in the guest list (`locateGuest()`) flies to a close-up seat-focus camera (`seatFocus()`) over their table and shows a "Back to overview" button (`#backView`); it hides whenever another view/seat is entered.
 - Lighting presets in `PRESETS` (only `sunset` and `night` are exposed in the UI; `day` still exists in code).
 
 ## Conventions

@@ -4,19 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wedding Seating Plan — 3D Demo</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#3b2a2f;--muted:#8d7d80;--wine:#7b1e2b;--gold:#c59a3d;--paper:rgba(255,251,246,.94);--line:rgba(80,40,50,.12)}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:#cfe9f2;font-family:'DM Sans',system-ui,-apple-system,'Noto Sans Thai',sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#cfe9f2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans Thai',Arial,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent}
 #stage{position:fixed;inset:0}
 #stage canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
 .card{background:var(--paper);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.7);box-shadow:0 8px 30px rgba(60,30,40,.18);border-radius:16px}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #brand{display:none!important}
 #brand_old{position:fixed;left:12px;top:12px;padding:12px 16px;z-index:5}
-#brand h1{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:600;font-size:27px;line-height:1;color:var(--wine)}
+#brand h1{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans Thai',Arial,sans-serif;font-style:normal;font-weight:400;font-size:27px;line-height:1;color:var(--wine)}
 #brand .th{font-size:12px;color:var(--muted);margin-top:3px}
 #stats{margin-top:8px;font-size:13px;font-weight:500}
 #stats i{font-style:normal;color:var(--muted);font-weight:400}
@@ -63,8 +61,8 @@ input:focus,select:focus{border-color:var(--wine)}
 .actions{display:flex;gap:6px;padding-top:8px;flex:none}
 .actions .btn{flex:1;padding:9px 6px;font-size:12.5px}
 .thead{display:flex;align-items:center;gap:8px;padding:2px 0 8px;flex:none}
-.thead div{flex:1;text-align:center;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:26px;color:var(--wine);line-height:1}
-.thead div span{display:block;font-family:'DM Sans',sans-serif;font-style:normal;font-size:12px;color:var(--muted);margin-top:4px}
+.thead div{flex:1;text-align:center;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans Thai',Arial,sans-serif;font-style:normal;font-weight:700;font-size:26px;color:var(--wine);line-height:1}
+.thead div span{display:block;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans Thai',Arial,sans-serif;font-style:normal;font-size:12px;color:var(--muted);margin-top:4px}
 .thead button{width:34px;height:34px;border-radius:50%;background:#fff;border:1px solid var(--line);font-size:18px}
 .seat .no{width:24px;height:24px;border-radius:50%;background:#f1e9df;font-size:12px;font-weight:600;display:grid;place-items:center;flex:none}
 .seat.empty .nm{color:var(--muted);font-style:italic}
@@ -75,10 +73,12 @@ input:focus,select:focus{border-color:var(--wine)}
 #banner button{background:rgba(255,255,255,.18);border-radius:16px;padding:6px 12px;font-size:13px;color:#fff}
 #exitSeat{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9;display:none;padding:12px 22px}
 #exitSeat.on{display:block}
+#backView{position:fixed;left:12px;top:12px;z-index:7;display:none;padding:11px 18px;font-weight:600;font-size:13px;color:var(--wine)}
+#backView.on{display:block}
 #tip{position:fixed;z-index:8;pointer-events:none;background:var(--ink);color:#fff;padding:6px 10px;border-radius:9px;font-size:12.5px;opacity:0;transition:opacity .12s;white-space:nowrap}
 #toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);opacity:0;transition:.25s;z-index:10;background:var(--ink);color:#fff;padding:10px 16px;border-radius:14px;font-size:13.5px;pointer-events:none;max-width:90vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-#loading{position:fixed;inset:0;z-index:20;background:#fff;transition:opacity .9s ease;overflow:hidden;color:#9b6a60;font-family:'DM Sans',system-ui,sans-serif}
+#loading{position:fixed;inset:0;z-index:20;background:#fff;transition:opacity .9s ease;overflow:hidden;color:#9b6a60;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans Thai',Arial,sans-serif}
 #loading.off{opacity:0;pointer-events:none}
 #lc{position:absolute;inset:0;width:100%;height:100%}
 #lt{position:absolute;left:0;right:0;bottom:15%;text-align:center;font-size:11.5px;letter-spacing:.36em;text-transform:uppercase;opacity:.75}
@@ -102,6 +102,9 @@ input:focus,select:focus{border-color:var(--wine)}
   #hint{display:none}
   #toast{bottom:calc(46vh + 14px)}
   #exitSeat{bottom:24px}
+  #backView{top:60px;left:12px;width:44px;height:44px;padding:0;border-radius:50%;align-items:center;justify-content:center;font-size:19px;display:none}
+  #backView.on{display:flex}
+  #backView .lbl{display:none}
   input,select{font-size:16px}
 }
 </style>
@@ -113,6 +116,8 @@ input:focus,select:focus{border-color:var(--wine)}
   <div id="stats"></div>
   <div id="legend"></div>
 </div>
+
+<button id="backView" class="card">←<span class="lbl"> Back to overview</span></button>
 
 <div id="toolbar">
   <div class="seg card" id="views">
@@ -465,7 +470,7 @@ for(const s of[-1,1]){const e=new THREE.Mesh(new THREE.PlaneGeometry(.07,16.5),M
 function labelCanvas(text,sub,o={}){
   const font=o.font||46, pad=o.pad||26, subF=Math.round(font*.55);
   const c=document.createElement('canvas'), x=c.getContext('2d');
-  const F=`600 ${font}px system-ui,-apple-system,"Noto Sans Thai","Segoe UI",sans-serif`, F2=`500 ${subF}px system-ui,-apple-system,"Noto Sans Thai",sans-serif`;
+  const F=`600 ${font}px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Thai",Arial,sans-serif`, F2=`500 ${subF}px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Thai",Arial,sans-serif`;
   x.font=F; let w=x.measureText(text).width; if(sub){x.font=F2;w=Math.max(w,x.measureText(sub).width);}
   const dotW=o.dot?font*.8:0;
   c.width=Math.ceil(w+pad*2+dotW); c.height=Math.ceil(font*1.25+pad*.8+(sub?subF*1.3:0));
@@ -533,7 +538,7 @@ const vaseGeo=new THREE.CylinderGeometry(.08,.065,.26,12), candleGeo=new THREE.C
 const clothGeo=new THREE.CylinderGeometry(.92,1.03,.75,40), runnerGeo=new THREE.CylinderGeometry(.5,.5,.008,32);
 
 function wrapLines(x,text,fontPx,maxW){
-  x.font=`700 ${fontPx}px system-ui,-apple-system,sans-serif`;
+  x.font=`700 ${fontPx}px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans Thai',Arial,sans-serif`;
   const words=text.split(' '), lines=[]; let cur='';
   for(const w of words){
     const test=cur?cur+' '+w:w;
@@ -550,15 +555,15 @@ function labelTex(n,count){
   x.fillStyle='#fff'; x.textAlign='center'; x.textBaseline='middle';
   const name=tableName(n);
   if(name===String(n)){
-    x.font='700 118px system-ui,-apple-system,sans-serif'; x.fillText(name,128,112);
+    x.font=`700 118px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans Thai',Arial,sans-serif`; x.fillText(name,128,112);
   }else{
     let fontPx=56, lines;
     do{ lines=wrapLines(x,name,fontPx,182); fontPx-=4; }while(fontPx>26&&(lines.length>2||lines.some(l=>x.measureText(l).width>182)));
-    x.font=`700 ${fontPx+4}px system-ui,-apple-system,sans-serif`;
+    x.font=`700 ${fontPx+4}px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans Thai',Arial,sans-serif`;
     const lh=(fontPx+4)*1.15, top=128-(lines.length-1)*lh/2-14;
     lines.forEach((l,i)=>x.fillText(l,128,top+i*lh));
   }
-  x.font='500 40px system-ui,-apple-system,sans-serif'; x.fillStyle='rgba(255,255,255,.85)'; x.fillText(count+'/'+tableCap(n),128,190);
+  x.font=`500 40px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans Thai',Arial,sans-serif`; x.fillStyle='rgba(255,255,255,.85)'; x.fillText(count+'/'+tableCap(n),128,190);
   return c;
 }
 let plateIdx=0;
@@ -705,8 +710,8 @@ TPX.forEach(([px,py],i)=>{
   const w=P2W(1280,1020), wg=new THREE.Group(); wg.position.copy(w); wg.rotation.y=-.2; scene.add(wg);
   const cv=document.createElement('canvas'); cv.width=512; cv.height=700; const x=cv.getContext('2d');
   x.fillStyle='#fffaf3'; x.fillRect(0,0,512,700); x.strokeStyle='#d9b45a'; x.lineWidth=6; x.strokeRect(24,24,464,652);
-  x.fillStyle='#7b1e2b'; x.textAlign='center'; x.font='italic 600 120px Georgia,serif'; x.fillText('Welcome',256,330);
-  x.font='500 34px system-ui,sans-serif'; x.fillStyle='#8d7d80'; x.fillText('to our wedding',256,400); x.fillText('ยินดีต้อนรับ',256,460);
+  x.fillStyle='#7b1e2b'; x.textAlign='center'; x.font='700 120px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif'; x.fillText('Welcome',256,330);
+  x.font='500 34px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Thai",Arial,sans-serif'; x.fillStyle='#8d7d80'; x.fillText('to our wedding',256,400); x.fillText('ยินดีต้อนรับ',256,460);
   const board=new THREE.Mesh(new THREE.PlaneGeometry(1.5,2.05),new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(cv),roughness:.8}));
   board.position.set(0,1.55,.05); board.castShadow=true; wg.add(board);
   box(1.62,2.17,.05,M.wood,0,1.55,0,wg);
@@ -936,6 +941,7 @@ function viewPose(name){
 function flyView(name){
   leaveSeat(true); const p=viewPose(name); flyTo(p.pos,p.target,1.2);
   $$('#views [data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===name));
+  $('#backView').classList.remove('on');
 }
 $$('#views [data-view]').forEach(b=>b.onclick=()=>flyView(b.dataset.view));
 $$('#times [data-time]').forEach(b=>b.onclick=()=>applyPreset(b.dataset.time));
@@ -948,10 +954,25 @@ function selectTable(n,fly){
   if(fly){ leaveSeat(true); const f=tableFocus(n); flyTo(f.pos,f.target,1.0); $$('#views [data-view]').forEach(b=>b.classList.remove('on')); }
 }
 function pingAt(p){ ping.position.set(p.x,.12,p.z); pingT=0; }
-function locateGuest(g){
-  const s=seats[g.seat]; selectTable(s.table,true); showTab('table'); setTimeout(()=>pingAt(s.pos),700);
-  if(isMobile()) $('#panel').classList.add('collapsed');
+function seatFocus(id){
+  const s=seats[id], T=tables[s.table].pos, sh=uiShift().multiplyScalar(.4);
+  const m=Math.max(1,1.35/camera.aspect);
+  const pos=new THREE.Vector3(T.x,7.4*m,T.z+.6*m).add(sh);
+  const target=new THREE.Vector3(T.x,.4,T.z).add(sh);
+  return {pos,target};
 }
+function locateGuest(g){
+  const s=seats[g.seat]; selectTable(s.table,false); showTab('table');
+  leaveSeat(true); const f=seatFocus(g.seat); flyTo(f.pos,f.target,1.0); $$('#views [data-view]').forEach(b=>b.classList.remove('on'));
+  setTimeout(()=>pingAt(s.pos),700);
+  if(isMobile()) $('#panel').classList.add('collapsed');
+  $('#backView').classList.add('on');
+}
+function backToOverview(){
+  selected=null; selRing.visible=false; renderTable(); showTab('guests');
+  $('#backView').classList.remove('on'); flyView('overview');
+}
+$('#backView').onclick=backToOverview;
 function enterSeat(id){
   leaveSeat(true); const s=seats[id]; seatMode=id; s.body.visible=s.head.visible=false;
   const T=tables[s.table].pos, dir=T.clone().sub(s.pos).setY(0).normalize();
@@ -962,7 +983,7 @@ function enterSeat(id){
   if(isMobile()) $('#panel').classList.add('collapsed');
   flyTo(cp,tg,1.4,()=>{ if(seatMode!==id) return;
     controls.enableZoom=false; controls.enablePan=false; controls.minDistance=.5; controls.maxDistance=.5; controls.rotateSpeed=.55; controls.minPolarAngle=Math.PI*.3; controls.maxPolarAngle=Math.PI*.7; });
-  $('#exitSeat').classList.add('on'); $('#hint').style.display='none';
+  $('#exitSeat').classList.add('on'); $('#hint').style.display='none'; $('#backView').classList.remove('on');
   toast(`Seat ${s.idx+1}, ${tableDisplay(s.table)} — drag to look around`);
 }
 function leaveSeat(quiet){
